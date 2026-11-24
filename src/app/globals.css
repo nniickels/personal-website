@@ -476,18 +476,28 @@ button {
 .site-map-title { font-size: 1.6rem; font-weight: 500; font-variant: small-caps; }
 .layout.site-map-layout { text-align: left; font-size: .88rem; gap: 1.2rem; }
 .site-map-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 2rem; align-items: start; }
-.site-map-groups > section:nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+/* Independent stacks prevent the right-hand disclosure from resizing left-hand rows. */
+.site-map-column { display: grid; align-content: start; min-width: 0; gap: .8rem; }
+.site-map-main { order: 0; }
+.site-map-side { order: 1; }
+.site-map-playground { order: 2; }
+.site-map-elsewhere { order: 3; }
+.site-map-easter-eggs { order: 4; }
+.site-map-neocities { order: 5; }
+html:has(.site-map-layout) { scrollbar-gutter: stable; }
 .site-map-groups :is(h2, a) { font: inherit; font-variant: normal; letter-spacing: normal; }
 .site-map-groups h2, .site-map-spoilers > summary { margin: 0 0 .2rem; font-size: 1rem; font-weight: 700; }
 .site-map-spoilers > summary { cursor: pointer; }
 .site-map-spoilers li { line-height: 1.5; margin-bottom: .35rem; }
+/* Keep the domain-specific directory last. */
+.site-map-neocities { grid-column: 1 / -1; }
 .site-map-links { list-style: none; padding: 0 0 0 1rem; margin: 0; display: grid; justify-items: start; gap: 0; }
 .site-map-links a { display: inline-block; max-width: 100%; padding-block: .05rem; }
 .site-map-nested { padding-left: 1rem; }
 .serious-content .section[id] { scroll-margin-top: calc(var(--header-height) + 1rem); }
 @media (max-width: 700px) {
   .site-map-groups { grid-template-columns: minmax(0, 1fr); }
-  .site-map-groups > section:nth-child(2) { grid-column: auto; grid-row: auto; }
+  .site-map-column { display: contents; }
 }
 @media (pointer: coarse) {
   .site-map-links a { display: inline-flex; align-items: center; min-height: 36px; }
@@ -965,6 +975,9 @@ dialog.webring-confirmation h2 { margin: 0; font-size: 1.2rem; font-weight: 500;
   image-rendering: pixelated;
 }
 
+.site-neighbours-note { margin-top: .75rem; color: var(--muted); font-size: .8rem; }
+.site-neighbours-link { color: var(--foreground); }
+
 .site-link-heading { margin: 1.5rem 0 .6rem; }
 .site-link-content { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem; }
 .site-own-button { flex: 0 0 88px; padding-top: .4rem; }
@@ -1194,7 +1207,8 @@ dialog.webring-confirmation h2 { margin: 0; font-size: 1.2rem; font-weight: 500;
 
 .photo-pinterest-link .external-link-icon,
 .watching-anilist-link .external-link-icon,
-.places-maps-link .external-link-icon {
+.places-maps-link .external-link-icon,
+.site-neighbours-link .external-link-icon {
   margin-left: 0.3rem;
 }
 

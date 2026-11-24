@@ -1,5 +1,6 @@
 import { guestbookPlacementOccupied, parseGuestbookSubmission } from "./guestbook-model";
 import type { GuestbookEntry } from "./guestbook-model";
+import { guestbookObjectName } from "./guestbook-snapshot";
 
 interface Storage {
   get<T>(key: string): Promise<T | undefined>;
@@ -83,7 +84,7 @@ export async function serveGuestbook(request: Request, namespace?: GuestbookName
   }
   if (!namespace) return json({ error: "The guestbook is unavailable. Please try again later." }, 503);
   try {
-    return await namespace.get(namespace.idFromName("side-landscape-v1")).fetch(request);
+    return await namespace.get(namespace.idFromName(guestbookObjectName)).fetch(request);
   } catch (error) {
     console.error("Guestbook storage request failed.", error);
     return json({ error: "The guestbook could not be saved. Please try again." }, 503);

@@ -1,3 +1,5 @@
+.guestbook-anchor { min-width: 0; scroll-margin-top: calc(var(--header-height) + 1rem); }
+
 @font-face {
   font-family: "Barlow Semi Condensed";
   src: url("/fonts/barlow-semi-condensed.ttf") format("truetype");

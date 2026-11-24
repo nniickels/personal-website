@@ -5,6 +5,7 @@ import { ExternalLinkIcon, SocialLinks } from "./icons";
 import { PageTitle } from "./page-title";
 import { SeriousContent } from "./serious-content";
 import { FunContent } from "./side-quests/fun-content";
+import GuestbookStream from "./side-quests/guestbook-stream";
 import { profileLinks, funLinks } from "./profile-links";
 type Mode = "serious" | "fun";
 
@@ -62,7 +63,7 @@ export function Portfolio({ mode }: { mode: Mode }) {
             )}
           </div>
         </section>
-        {mode === "serious" ? <SeriousContent /> : <FunContent />}
+        {mode === "serious" ? <SeriousContent /> : <FunContent guestbook={<GuestbookStream />} />}
       </main>
 
       <SiteFooter />

@@ -5,6 +5,73 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { Guestbook, default as worker } from "../dist/server/index.js";
+import ts from "typescript";
+
+const snapshotSource = await readFile(new URL("../src/guestbook-snapshot.ts", import.meta.url), "utf8");
+const snapshotModule = ts.transpileModule(snapshotSource, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+const { readGuestbookSnapshot, guestbookObjectName } = await import(`data:text/javascript;base64,${Buffer.from(snapshotModule).toString("base64")}`);
+const compressionSource = await readFile(new URL("../src/streaming-html.ts", import.meta.url), "utf8");
+const compressionModule = ts.transpileModule(compressionSource, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+const { compressStreamingHtml } = await import(`data:text/javascript;base64,${Buffer.from(compressionModule).toString("base64")}`);
+
+test("compressed HTML delivers its shell before the asynchronous content finishes", async () => {
+  let controller;
+  const body = new ReadableStream({ start(value) { controller = value; } });
+  const response = compressStreamingHtml(new Request("https://example.test/side", { headers: { "Accept-Encoding": "gzip" } }),
+    new Response(body, { headers: { "Content-Type": "text/html", "Vary": "RSC" } }));
+  assert.equal(response.headers.get("Content-Encoding"), "gzip");
+  assert.match(response.headers.get("Vary"), /RSC, Accept-Encoding/);
+  const reader = response.body.pipeThrough(new DecompressionStream("gzip")).getReader();
+  controller.enqueue(new TextEncoder().encode("<h1>Side</h1>"));
+  const first = await Promise.race([reader.read(), new Promise((_, reject) => {
+    setTimeout(() => reject(new Error("Compressed shell was buffered")), 1000).unref();
+  })]);
+  assert.equal(new TextDecoder().decode(first.value), "<h1>Side</h1>");
+  controller.enqueue(new TextEncoder().encode("<p>Guestbook</p>"));
+  controller.close();
+  let tail = "";
+  while (true) { const { value, done } = await reader.read(); if (done) break; tail += new TextDecoder().decode(value); }
+  assert.equal(tail, "<p>Guestbook</p>");
+});
+
+test("stream compression respects encoding refusals and bypasses non-HTML responses", () => {
+  for (const encoding of ["identity", "br", "gzip;q=0", "*;q=1,gzip;q=0"]) {
+    const response = new Response("<h1>Side</h1>", { headers: { "Content-Type": "text/html" } });
+    assert.equal(compressStreamingHtml(new Request("https://example.test/side", { headers: { "Accept-Encoding": encoding } }), response), response);
+  }
+  const request = new Request("https://example.test/side", { headers: { "Accept-Encoding": "gzip" } });
+  for (const response of [Response.json({ entries: [] }), new Response(null, { status: 204 }),
+    new Response("compressed", { headers: { "Content-Type": "text/html", "Content-Encoding": "br" } })]) {
+    assert.equal(compressStreamingHtml(request, response), response);
+  }
+});
+
+test("server snapshots read the shared scene once and preserve genuine empty results", async () => {
+  let calls = 0;
+  const entries = [{ id: "snapshot", name: "Visitor", sticker: "daisy", x: .35, y: .72, placedAt: "2026-11-23T12:00:00Z" }];
+  const namespace = { idFromName: name => { assert.equal(name, guestbookObjectName); return name; },
+    get: () => ({ fetch: async request => { calls++; assert.equal(request.method, "GET"); return Response.json({ entries }); } }) };
+  const snapshot = await readGuestbookSnapshot(namespace);
+  assert.deepEqual(snapshot.entries, entries);
+  assert.ok(Date.now() - snapshot.loadedAt < 1000);
+  assert.equal(calls, 1);
+  entries.length = 0;
+  assert.deepEqual((await readGuestbookSnapshot(namespace)).entries, []);
+});
+
+test("server snapshot errors and deadlines release the client fallback", async () => {
+  assert.equal(await readGuestbookSnapshot(), undefined);
+  for (const response of [new Response("Unavailable", { status: 503 }), Response.json({ entries: null })]) {
+    assert.equal(await readGuestbookSnapshot({ idFromName: x => x, get: () => ({ fetch: async () => response }) }), undefined);
+  }
+  let pendingRequest;
+  const start = performance.now();
+  const snapshot = await readGuestbookSnapshot({ idFromName: x => x,
+    get: () => ({ fetch: request => { pendingRequest = request; return new Promise(() => {}); } }) }, 20);
+  assert.equal(snapshot, undefined);
+  assert.equal(pendingRequest.signal.aborted, true);
+  assert.ok(performance.now() - start < 500);
+});
 
 class MemoryStorage {
   records = new Map();

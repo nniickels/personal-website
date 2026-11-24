@@ -46,3 +46,7 @@ Light mode uses the botanical background in `public/backgrounds/light-botanical.
 The Playground accordion applies at widths up to 700px in portrait, or heights up to 520px in landscape with a coarse pointer. Other viewports use the full experiment layout, including larger portrait tablets. Touch-specific controls and starfield adjustments separately use `(hover: none), (pointer: coarse)`; these checks do not impose a blanket playback-rate reduction.
 
 In stack view, Places keeps only the three visible cards and the previous card mounted. Stacking prioritizes the top photo; the previous photo is prepared for backward navigation. Shuffling uses CSS transforms; reduced motion removes the flip transition and shortens the shuffle. See [Places postcards](places.md) for maintenance details.
+
+The human-readable site map uses independent columns on desktop so expanding Easter eggs leaves the left column in place. On compact screens it becomes one column, with the always-visible `neocities domain` directory last (Intro page, Neighbours, Shrines, Update log). Neocities pages do not run the main site’s dark-mode special effects.
+
+Both domain site maps keep directory navigation in the current tab, including links between the two domains and the résumé. HTTPS links under “elsewhere and contact” open a new tab with `noopener noreferrer`; email uses `mailto:`.

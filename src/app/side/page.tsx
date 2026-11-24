@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Portfolio } from "../portfolio";
 
+// The streamed guestbook snapshot must reflect the current shared landscape.
+export const dynamic = "force-dynamic";
+
 const description =
   "Explore Nicole Jiang's photography, music, collections, favourite places, games, reading, and watching through interactive galleries and live listening statistics.";
 

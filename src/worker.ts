@@ -4,6 +4,7 @@ import type { StatsEnv } from "./api-stats";
 import { serveStats } from "./stats-cache";
 import { serveGuestbook } from "./guestbook-store";
 import type { GuestbookNamespace } from "./guestbook-store";
+import { compressStreamingHtml } from "./streaming-html";
 export { Guestbook } from "./guestbook-store";
 
 interface Env extends StatsEnv {
@@ -91,7 +92,9 @@ const worker = {
       return serveStats(request, env ?? {}, ctx, cache);
     }
 
-    return handler.fetch(request, env, ctx);
+    const response = await handler.fetch(request, env, ctx);
+    return env && url.pathname === "/side" && request.method === "GET"
+      ? compressStreamingHtml(request, response) : response;
   },
 };
 

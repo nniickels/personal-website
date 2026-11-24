@@ -299,7 +299,7 @@ export const scrapbookPhotos = scrapbookPhotoOrder.map((photoNumber, index) => (
 }));
 
 export const siteButtons: readonly { name: string; href: string; image: string }[] = [
-  { name: "boris' portfolio!!", href: "https://kafidov.dev/", image: "/buttons/boris-button.svg" },
+  { name: "boyfriend boris' portfolio!!", href: "https://kafidov.dev/", image: "/buttons/boris-button.svg" },
   { name: "nature livestream", href: "https://www.youtube.com/watch?v=F0GOOP82094", image: "/buttons/bunny-button.svg" },
   { name: "random bird wiki", href: "https://randomincategory.toolforge.org/Birds_described_in_1758?type=page", image: "/buttons/bird-button.svg" },
   { name: "astro pic of the day", href: "https://science.nasa.gov/apod/", image: "/buttons/moon-button.svg" },

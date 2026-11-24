@@ -17,7 +17,7 @@ test("home renders without side-quest or simulation code", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "nicole jiang", exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Switch to .* mode/ }).click();
   expect(errors).toEqual([]);
-  expect(scripts.filter((url) => /fun-content|music-shelf|pokemon-shelf|black-hole|stellar|lensing|resonance/.test(url))).toEqual([]);
+  expect(scripts.filter((url) => /fun-content|music-shelf|pokemon-shelf|guestbook|black-hole|stellar|lensing|resonance/.test(url))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

@@ -51,3 +51,22 @@ test("footer site map opens a directory with working section links", async ({ pa
   await expect(page.locator(".stellar-canvas")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("expanding site-map easter eggs keeps the left column in place", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 700, "Compact layouts use one flowing column.");
+  await page.goto("/sitemap");
+  const leftSections = page.locator(".site-map-column--left > section");
+  const positions = () => leftSections.evaluateAll(sections => sections.map(section => {
+    const bounds = section.getBoundingClientRect();
+    return { x: bounds.x + scrollX, y: bounds.y + scrollY, width: bounds.width };
+  }));
+  await expect(leftSections).toHaveCount(4);
+  const before = await positions();
+  const spoilers = page.locator(".site-map-spoilers");
+  await spoilers.locator("summary").click();
+  await expect(spoilers).toHaveAttribute("open", "");
+  expect(await positions()).toEqual(before);
+  await spoilers.locator("summary").click();
+  await expect(spoilers).not.toHaveAttribute("open");
+  expect(await positions()).toEqual(before);
+});

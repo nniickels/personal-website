@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { siteButtons } from "./data";
+import { ExternalLinkIcon } from "../icons";
 
 const ownButton = { name: "nickels", href: "/buttons/nickels-button.svg", download: true };
 const embedCode = '<a href="https://nickels.neocities.org/"><img src="https://nicolejiang.com/buttons/nickels-button.svg" alt="nickels" width="88" height="31"></a>';
@@ -33,6 +34,7 @@ export default function SiteButtons() {
           ))}
         </div>
       ) : <p className="placeholder-copy">A place for buttons from sites I like. Coming soon.</p>}
+      <p className="site-neighbours-note"><a className="text-link site-neighbours-link" href="https://nickels.neocities.org/neighbours.html" target="_blank" rel="noopener noreferrer"><strong>Neighbour button wall</strong><ExternalLinkIcon /></a></p>
       <p className="site-link-heading">Link to me?</p>
       <div className="site-link-content">
         <div className="site-button-wall site-own-button">

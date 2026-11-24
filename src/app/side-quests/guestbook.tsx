@@ -25,12 +25,22 @@ function hideEntryLabel(button: HTMLElement) {
 }
 
 const stickerDateFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" });
-function stickerLabel(entry: GuestbookEntry) {
-  return `${entry.name} · ${stickerDateFormat.format(new Date(entry.placedAt))}`;
+const utcMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Fixed text for SSR and the first client render: ICU punctuation can differ
+// between Workers, Chromium and WebKit even for the same locale/timezone.
+function initialDate(date: Date, withTime = false) {
+  const month = utcMonths[date.getUTCMonth()];
+  if (!withTime) return `${month} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
+  const hours = date.getUTCHours();
+  return `${month} ${String(date.getUTCDate()).padStart(2, "0")} ${String(hours % 12 || 12).padStart(2, "0")}:${String(date.getUTCMinutes()).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+}
+function stickerLabel(entry: GuestbookEntry, localDates: boolean) {
+  const date = new Date(entry.placedAt);
+  return `${entry.name} · ${localDates ? stickerDateFormat.format(date) : initialDate(date)}`;
 }
 
 const historyDateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true });
-const StickerHistory = memo(function StickerHistory({ entries, expanded, confirmWebsite }: { entries: readonly GuestbookEntry[]; expanded: boolean; confirmWebsite: (event: MouseEvent<HTMLElement>, entry: GuestbookEntry) => void }) {
+const StickerHistory = memo(function StickerHistory({ entries, expanded, confirmWebsite, localDates }: { entries: readonly GuestbookEntry[]; expanded: boolean; confirmWebsite: (event: MouseEvent<HTMLElement>, entry: GuestbookEntry) => void; localDates: boolean }) {
   const log = useRef<HTMLDivElement>(null);
   const atTop = useRef(true);
   const newestFirst = [...entries].sort((a, b) => b.placedAt.localeCompare(a.placedAt));
@@ -45,7 +55,7 @@ const StickerHistory = memo(function StickerHistory({ entries, expanded, confirm
         <colgroup><col className="history-date-column" /><col className="history-name-column" /><col /><col className="history-sticker-column" /><col className="history-number-column" /></colgroup>
         <thead><tr><th scope="col">date</th><th scope="col">name</th><th scope="col">message</th><th scope="col">sticker</th><th scope="col" className="guestbook-history-number">#</th></tr></thead>
         <tbody>{newestFirst.map((entry, index) => <tr key={entry.id}>
-          <td><time dateTime={entry.placedAt}>{historyDateFormat.format(new Date(entry.placedAt)).replace(",", "")}</time></td>
+          <td><time dateTime={entry.placedAt}>{localDates ? historyDateFormat.format(new Date(entry.placedAt)).replace(",", "") : initialDate(new Date(entry.placedAt), true) + " UTC"}</time></td>
           <td className="guestbook-history-name">{entry.website ? <a className="guestbook-website-name" href={entry.website} title={entry.website} target="_blank" rel="ugc nofollow noopener noreferrer"
             onClick={event => confirmWebsite(event, entry)}>{entry.name}</a> : entry.name}</td>
           <td className="guestbook-history-message">{entry.message}</td>
@@ -57,7 +67,11 @@ const StickerHistory = memo(function StickerHistory({ entries, expanded, confirm
   </section>;
 });
 
-export default function Guestbook() {
+export default function Guestbook({ initialEntries, initialLoadedAt = 0, snapshotPending = false }: {
+  initialEntries?: readonly GuestbookEntry[];
+  initialLoadedAt?: number;
+  snapshotPending?: boolean;
+}) {
   const section = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const websiteDialog = useRef<HTMLDialogElement>(null);
@@ -79,8 +93,10 @@ export default function Guestbook() {
   const inspectedEntry = useRef<string | null>(null);
   const requestId = useRef<string | null>(null);
   const preloadedStickers = useRef(new Map<string, HTMLImageElement>());
-  const [entries, setEntries] = useState<GuestbookEntry[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [entries, setEntries] = useState<GuestbookEntry[]>(() => [...(initialEntries ?? [])]);
+  const [loaded, setLoaded] = useState(initialEntries !== undefined);
+  // Match the server on the first render, then use the visitor's locale/timezone.
+  const [localDates, setLocalDates] = useState(false);
   const [stickerId, setStickerId] = useState<GuestbookStickerId>("lilypad");
   const [name, setName] = useState("");
   const [visitorMessage, setVisitorMessage] = useState("");
@@ -94,6 +110,8 @@ export default function Guestbook() {
   const visibleStickers = expanded ? guestbookPickerStickers : guestbookPickerStickers.slice(page * pageSize, (page + 1) * pageSize);
   const valid = position && allowsGuestbookPlacement(stickerId, position.x, position.y);
   const occupied = position && guestbookPlacementOccupied(entries, position.x, position.y);
+
+  useEffect(() => { setLocalDates(true); }, []);
 
   useEffect(() => {
     const phone = window.matchMedia("(max-width: 600px)");
@@ -117,10 +135,11 @@ export default function Guestbook() {
   }, []);
 
   useEffect(() => {
+    if (snapshotPending) return;
     const controller = new AbortController();
     let active = false;
     let pending = false;
-    let lastRefresh = 0;
+    let lastRefresh = initialLoadedAt;
     let interval: number | undefined;
     async function refresh() {
       if (document.hidden || pending) return;
@@ -141,8 +160,8 @@ export default function Guestbook() {
         pending = false;
       }
     }
-    // Fetch once when Side hydrates; proximity only controls refresh polling.
-    void refresh();
+    // A fresh streamed snapshot needs no duplicate request on hydration.
+    if (initialEntries === undefined || Date.now() - lastRefresh >= 20_000) void refresh();
     const observer = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
       clearInterval(interval);
@@ -160,7 +179,7 @@ export default function Guestbook() {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [initialEntries, initialLoadedAt, snapshotPending]);
 
   useEffect(() => {
     const sheet = expanded ? guestbookPickerStickers
@@ -381,7 +400,7 @@ export default function Guestbook() {
   }
 
   return (
-    <section className={`section guestbook-section${expanded ? " is-expanded" : ""}`} id="guestbook" ref={section}>
+    <section className={`section guestbook-section${expanded ? " is-expanded" : ""}`} ref={section} inert={snapshotPending}>
       <div className="guestbook-heading">
         <h2>Guestbook</h2>
 
@@ -398,7 +417,7 @@ export default function Guestbook() {
           {entries.map((entry) => {
             const item = guestbookStickers.find((sticker) => sticker.id === entry.sticker);
             if (!item) return null;
-            const label = stickerLabel(entry);
+            const label = stickerLabel(entry, localDates);
             const Placed = entry.website ? "a" : "button";
             return <Placed type={entry.website ? undefined : "button"} href={entry.website} target={entry.website ? "_blank" : undefined}
               rel={entry.website ? "ugc nofollow noopener noreferrer" : undefined} title={entry.website}
@@ -417,7 +436,7 @@ export default function Guestbook() {
                   event.stopPropagation();
                 }
               }}>
-              <GuestbookSticker id={entry.sticker} />
+              <GuestbookSticker id={entry.sticker} eager={initialEntries !== undefined} />
               <span className="guestbook-entry-label" popover="manual" role="tooltip">
                 <span className={entry.website ? "guestbook-website-name" : undefined}>{entry.name}</span>{label.slice(entry.name.length)}
                 {entry.website && <span className="guestbook-entry-url">{entry.website}</span>}
@@ -461,7 +480,7 @@ export default function Guestbook() {
             <button type="button" aria-label="Next sticker page" disabled={page + 1 >= pageCount} onClick={() => setPage(current => Math.min(pageCount - 1, current + 1))}>›</button>
           </nav>}
         </aside>
-        <StickerHistory entries={entries} expanded={expanded} confirmWebsite={confirmWebsite} />
+        <StickerHistory entries={entries} expanded={expanded} confirmWebsite={confirmWebsite} localDates={localDates} />
       </div>
       <span ref={pickerTooltip} id={id + "-sticker-tooltip"} role="tooltip" popover="manual" hidden={!pickerLabel} className="guestbook-picker-label">{pickerLabel?.text}</span>
       {dragging && !dragPoint && <span className="guestbook-drag-ghost" style={{ left: dragging.x, top: dragging.y }} aria-hidden="true">

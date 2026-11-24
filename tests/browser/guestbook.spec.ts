@@ -271,7 +271,7 @@ for (const fallback of [false, true]) {
     const section = page.locator("#guestbook");
     await section.scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Fullscreen", exact: true }).click();
-    await expect(section).toHaveClass(/is-expanded/);
+    await expect(section.locator(".guestbook-section")).toHaveClass(/is-expanded/);
     await expect(section.getByRole("heading", { name: "Guestbook", exact: true })).not.toBeVisible();
     await expect(section.locator(".guestbook-description")).not.toBeVisible();
     await expect(section.locator(".guestbook-picker-title")).not.toBeVisible();
@@ -299,7 +299,7 @@ for (const fallback of [false, true]) {
     await expect(page.getByLabel("Your name", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await page.getByRole("button", { name: "Exit fullscreen", exact: true }).click();
-    await expect(section).not.toHaveClass(/is-expanded/);
+    await expect(section.locator(".guestbook-section")).not.toHaveClass(/is-expanded/);
     expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
     await expect(page.locator(".guestbook-sticker-options button")).toHaveCount(isMobile ? 14 : 12);
     await expect(page.getByRole("button", { name: "Fullscreen", exact: true })).toHaveAttribute("aria-pressed", "false");
@@ -310,7 +310,7 @@ async function dragGuestbookSticker(page: import("@playwright/test").Page, name:
   const button = page.getByRole("button", { name, exact: true });
   const box = (await button.boundingBox())!;
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const expanded = await page.locator("#guestbook").evaluate(el => el.classList.contains("is-expanded"));
+  const expanded = await page.locator(".guestbook-section").evaluate(el => el.classList.contains("is-expanded"));
   const moves = [touch && !expanded ? { x: start.x, y: start.y - 12 } : { x: start.x - 12, y: start.y }, ...Array.from({ length: 6 }, (_, i) => ({ x: start.x + (destination.x - start.x) * (i + 1) / 6, y: start.y + (destination.y - start.y) * (i + 1) / 6 }))];
   if (touch) {
     const session = await page.context().newCDPSession(page);

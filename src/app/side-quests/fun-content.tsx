@@ -1,5 +1,5 @@
 "use client";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { Fragment, useEffect, useState } from "react";
 import type { PublicStatsResponse } from "../../api-stats";
 import { ExternalLinkIcon } from "../icons";
@@ -7,7 +7,6 @@ import ListeningCoverWheel from "./music-shelf";
 import PokemonCardWheel from "./pokemon-shelf";
 import ImageGallery from "./image-gallery";
 import PlacePostcards from "./place-postcards";
-import Guestbook from "./guestbook";
 import SiteButtons from "./site-buttons";
 import { listeningRankings, galleryPhotos, naturalThingsPhotos, scrapbookPhotos, sideQuestNavigation } from "./data";
 
@@ -119,7 +118,7 @@ function SideQuestIndex() {
   );
 }
 
-export function FunContent() {
+export function FunContent({ guestbook }: { guestbook: ReactNode }) {
   useEffect(() => {
     let frame = 0;
     function followHash() {
@@ -143,12 +142,12 @@ export function FunContent() {
   return (
     <div className="side-workspace">
       <SideQuestIndex />
-      <SideSections />
+      <SideSections guestbook={guestbook} />
     </div>
   );
 }
 
-function SideSections() {
+function SideSections({ guestbook }: { guestbook: ReactNode }) {
   const [stats, setStats] = useState<PublicStatsResponse | null>(null);
 
   useEffect(() => {
@@ -476,7 +475,7 @@ function SideSections() {
       </section>
 
       <SiteButtons />
-      <Guestbook />
+      {guestbook}
     </div>
   );
 }

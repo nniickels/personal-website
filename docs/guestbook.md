@@ -12,6 +12,8 @@ Buttons show their destination name on hover or focus. On mobile, tapping a butt
 opens a native confirmation dialog using the webring styling. “No” or Escape cancels
 and restores focus; “Yes” opens the destination in a new tab. Desktop links open directly.
 
+The Buttons section links to the Neocities [Neighbour button wall](https://nickels.neocities.org/neighbours.html), before the downloadable personal button and embed code.
+
 ## Guestbook
 
 Visitors choose a pixel-art sticker from the paginated grid and click the
@@ -23,7 +25,8 @@ Hover or focus a placed sticker to see its name and date. An optional HTTP(S) we
 the controls lists date, name, message, sticker, and placement number. It opens at the
 latest entries at the top; scrolling down shows older entries. The log uses
 Barlow Semi Condensed with column headings.
-Entries load when Side opens, with shared sticker artwork and the current picker page preloaded once per image. The landscape refreshes every 20 seconds while it is near the viewport; scrolling away stops polling without cancelling the initial load.
+On Workers, the initial landscape and history stream from the shared store independently of Side's interactive JavaScript. The anchor and frame remain present while the snapshot loads. A fresh snapshot is reused on hydration; failed or slower-than-1.5-second reads fall back to the browser fetch. Placed artwork in the snapshot loads eagerly, and shared images/current picker artwork are deduplicated. Refreshes still run every 20 seconds only near the viewport. Streamed dates are marked UTC until hydration formats them in the visitor's locale and timezone.
+Side HTML uses gzip with incremental flushes when accepted, so compression does not buffer the page behind the guestbook read. The Worker uses [manual body encoding](https://developers.cloudflare.com/workers/runtime-apis/response/#the-encodebody-option); other routes and non-HTML responses keep their existing handling.
 The landscape has a narrow painting frame. Below it, the fullscreen control sits
 opposite the shared sticker count. The glassine sticker sheet has a spaced dashed border, folded corner,
 and italic STIX Two Text label, with separate light and dark colours.
