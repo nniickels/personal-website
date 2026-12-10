@@ -39,7 +39,7 @@ const talks = [
   },
   {
     title: "Early Black-Hole Growth Constraints from JWST (Poster)",
-    event: "Canadian Undergraduate Research Conference",
+    event: "Canadian Undergraduate Physics Conference (CUPC)",
     date: "Oct 16, 2026",
     dateTime: "2026-10-16",
   },
