@@ -1,6 +1,11 @@
 import { guestbookPlacementOccupied, parseGuestbookSubmission } from "./guestbook-model";
 import type { GuestbookEntry } from "./guestbook-model";
 import { guestbookObjectName } from "./guestbook-snapshot";
+import moderation from "./guestbook-moderation.json";
+
+const hiddenEntryIds = new Set<string>(moderation.hiddenEntries.map((entry: { id: string }) => entry.id));
+const visibleEntries = (records: Map<string, GuestbookEntry>) =>
+  [...records.values()].filter(entry => !hiddenEntryIds.has(entry.id));
 
 interface Storage {
   get<T>(key: string): Promise<T | undefined>;
@@ -26,7 +31,7 @@ export class Guestbook {
   async fetch(request: Request): Promise<Response> {
     if (request.method === "GET") {
       const records = await this.state.storage.list<GuestbookEntry>({ prefix: "entry:" });
-      return json({ entries: [...records.values()].sort((a, b) => a.placedAt.localeCompare(b.placedAt)) });
+      return json({ entries: visibleEntries(records).sort((a, b) => a.placedAt.localeCompare(b.placedAt)) });
     }
     if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
     if (!request.headers.get("Content-Type")?.startsWith("application/json")) return json({ error: "Send a JSON entry." }, 415);
@@ -58,6 +63,7 @@ export class Guestbook {
     }
     const submission = parseGuestbookSubmission(value);
     if (!submission) return json({ error: "Choose a sticker, enter a name, use a valid http or https website if provided, and place it in its allowed area." }, 400);
+    if (hiddenEntryIds.has(submission.id)) return json({ error: "This entry has been removed." }, 403);
     return this.state.storage.transaction(async (storage) => {
       const key = "entry:" + submission.id;
       const existing = await storage.get<GuestbookEntry>(key);
@@ -68,8 +74,9 @@ export class Guestbook {
         return json({ entry: existing });
       }
       const records = await storage.list<GuestbookEntry>({ prefix: "entry:" });
-      if (records.size >= 1200) return json({ error: "This landscape is full." }, 409);
-      if (guestbookPlacementOccupied([...records.values()], submission.x, submission.y)) return json({ error: "Move a little to the side. Stickers can overlap." }, 409);
+      const visible = visibleEntries(records);
+      if (visible.length >= 1200) return json({ error: "This landscape is full." }, 409);
+      if (guestbookPlacementOccupied(visible, submission.x, submission.y)) return json({ error: "Move a little to the side. Stickers can overlap." }, 409);
       const entry: GuestbookEntry = { ...submission, placedAt: new Date().toISOString() };
       await storage.put(key, entry);
       return json({ entry }, 201);

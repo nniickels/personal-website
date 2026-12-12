@@ -16,6 +16,9 @@ The Buttons section links to the Neocities [Neighbour button wall](https://nicke
 
 ## Guestbook
 
+For removing a sticker and its history row, see [Guestbook moderation](guestbook-moderation.md).
+The reversible hide list preserves stored entries and takes effect on deployment.
+
 Visitors choose a pixel-art sticker from the paginated grid and click the
 landscape, or drag a sticker onto it. A popup asks for their name, an optional website, an optional message, and confirmation. Invalid spots show
 a placement message. Names have a 20-character limit; optional messages allow 150 characters.

@@ -130,7 +130,7 @@
 
 .guestbook-history { grid-column: 1 / -1; grid-row: 3; padding-top: 2.5rem; min-width: 0; }
 .guestbook-history h3 { margin: 0 0 1rem; font-size: 1rem; font-weight: 400; font-variant: small-caps; }
-.guestbook-history-log { font: 400 .8rem/1.6 "Barlow Semi Condensed", sans-serif; max-height: 19.2rem; padding-inline-end: 1rem; overflow-y: auto; scrollbar-gutter: stable; border-block: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); scrollbar-width: thin; }
+.guestbook-history-log { font: 400 .8rem/1.6 "Barlow Semi Condensed", sans-serif; max-height: 32rem; padding-inline-end: 1rem; overflow-y: auto; scrollbar-gutter: stable; border-block: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); scrollbar-width: thin; }
 .guestbook-history table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
 .guestbook-history .history-date-column { width: 23%; }
 .guestbook-history .history-name-column { width: 19%; }
