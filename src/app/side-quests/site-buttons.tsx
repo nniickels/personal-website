@@ -34,7 +34,7 @@ export default function SiteButtons() {
           ))}
         </div>
       ) : <p className="placeholder-copy">A place for buttons from sites I like. Coming soon.</p>}
-      <p className="site-neighbours-note"><a className="text-link site-neighbours-link" href="https://nickels.neocities.org/neighbours.html" target="_blank" rel="noopener noreferrer"><strong>Neighbour button wall</strong><ExternalLinkIcon /></a></p>
+      <p className="site-neighbours-note"><a className="text-link site-neighbours-link" href="https://nickels.neocities.org/" target="_blank" rel="noopener noreferrer"><strong>Neighbour button wall</strong><ExternalLinkIcon /></a></p>
       <p className="site-link-heading">Link to me?</p>
       <div className="site-link-content">
         <div className="site-button-wall site-own-button">
