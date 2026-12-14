@@ -56,10 +56,7 @@ export default function SiteMapPage() {
           <section className="site-map-neocities">
             <h2>neocities domain</h2>
             <ul className="site-map-links">
-              <li><a className="text-link" href="https://nickels.neocities.org/">Intro page</a></li>
-              <li><a className="text-link" href="https://nickels.neocities.org/neighbours.html">Neighbours</a></li>
-              <li><a className="text-link" href="https://nickels.neocities.org/not_found.html">Shrines</a></li>
-              <li><a className="text-link" href="https://nickels.neocities.org/updates.html">Update log</a></li>
+              <li><a className="text-link" href="https://nickels.neocities.org/">Home</a></li>
             </ul>
           </section>
         </div>
