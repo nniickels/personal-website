@@ -14,7 +14,7 @@ const experiments = [
   { id: "gravitational-lensing", title: "Gravitational Lensing Sandbox", label: "Gravitational Lensing", component: GravitationalLensingSandbox },
   { id: "orbital-resonance", title: "Orbital Resonance Toy", label: "Orbital Resonance", component: OrbitalResonanceToy },
 ] as const;
-const mobileQuery = "(max-width: 700px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) and (pointer: coarse)";
+const mobileQuery = "(max-width: 700px) and (orientation: portrait), (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse)";
 
 type ExperimentProps = { touchDisclosureOptimizations?: boolean; coordinateTouchGuides?: boolean; touchLineScrubbing?: boolean; limitFrameRate?: boolean; numberFormat?: Intl.NumberFormat };
 
@@ -120,11 +120,11 @@ export function Playground() {
         than being physically precise or necessary to the simulation.</p>
     </section>
     <div className="playground-workspace">
-      <nav className="playground-index" aria-label="Playground experiments">
-        <h2>Experiment index</h2>
+      <nav className="playground-index side-quest-index" aria-label="Playground experiments">
+        <h2 className="side-quest-index-title">Experiment index</h2>
         <ul>
           {experiments.map((experiment) => <li key={experiment.id}>
-            <a href={`#${experiment.id}`} aria-current={current === experiment.id ? "true" : undefined}
+            <a className="side-quest-index-link" href={`#${experiment.id}`} aria-current={current === experiment.id ? "location" : undefined}
               onClick={(event) => navigate(event, experiment.id)}>{experiment.label}</a>
           </li>)}
         </ul>

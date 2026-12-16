@@ -152,3 +152,9 @@
   .guestbook-history .history-sticker-column { width: 18%; }
   .guestbook-history .history-number-column { width: 2.5rem; }
 }
+
+@media (min-width: 1024px) {
+  .guestbook-description { margin-bottom: .6rem; }
+  .guestbook-workspace { gap: .6rem; }
+  .guestbook-history { padding-top: 1.5rem; }
+}

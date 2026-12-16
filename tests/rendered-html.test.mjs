@@ -146,7 +146,7 @@ test("keeps the phone layout compact without changing wider breakpoints", async 
     /@media \(max-width: 520px\) \{[\s\S]*?\.layout\.container\s*\{[\s\S]*?width:\s*calc\(100% - 1\.25rem\)/,
   );
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.listening-cover-wheel-item\s*\{[\s\S]*?flex-basis:\s*88px/);
-  assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.pokemon-card-wheel-item\s*\{[\s\S]*?flex-basis:\s*78px/);
+  assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.pokemon-card-wheel-item\s*\{[\s\S]*?flex-basis:\s*73px/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.home-link,[\s\S]*?\.page-links \.text-btn,[\s\S]*?\.theme-toggle\s*\{[\s\S]*?min-height:\s*44px/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.social-link\s*\{[\s\S]*?width:\s*44px[\s\S]*?height:\s*44px/);
   assert.match(css, /\.side-quest-index\s*\{\s*display:\s*none;/);
@@ -383,7 +383,7 @@ test("keeps the Side interest sections and stats in the requested order", async 
   );
   assert.match(
     source,
-    /const funLinks[\s\S]*?name: "Pinterest"[\s\S]*?name: "stats.fm"[\s\S]*?name: "Google Maps"[\s\S]*?name: "AniList"[\s\S]*?name: "Instagram"/,
+    /const funLinks[\s\S]*?name: "Pinterest"[\s\S]*?name: "stats.fm"[\s\S]*?name: "Google Maps"[\s\S]*?name: "Instagram"[\s\S]*?name: "AniList"[\s\S]*?neocitiesProfileLink/,
   );
   assert.doesNotMatch(source, /Photo gallery placeholder/);
   assert.match(
@@ -762,16 +762,19 @@ test("publishes an interactive, shareable astronomy Playground", async () => {
   assert.match(css, /\.playground-workspace\s*\{[^}]*display:\s*grid/i);
   assert.match(css, /\.playground-intro\s*\{[\s\S]*?gap:\s*1\.25rem/i);
   assert.doesNotMatch(css, /\.playground-intro\s*\{[^}]*padding-bottom:/i);
-  assert.match(css, /\.playground-index\s*\{[^}]*position:\s*sticky/i);
+  const sharedLayoutCss = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(source, /className="playground-index side-quest-index"/);
+  assert.match(sharedLayoutCss, /@media \(min-width: 701px\)[\s\S]*?\.side-quest-index\s*\{[^}]*position:\s*sticky/i);
   assert.match(css, /@media \(max-width: 700px\) and \(orientation: portrait\),[\s\S]*?max-height: 520px[\s\S]*?pointer: coarse[\s\S]*?\.mobile-playground-accordion\s*\{[\s\S]*?display:\s*grid/i);
-  assert.match(css, /@media \(max-width: 700px\) and \(orientation: portrait\),[\s\S]*?\.playground-index\s*\{[\s\S]*?display:\s*none/i);
+  assert.match(css, /@media \(max-width: 700px\) and \(orientation: portrait\),[\s\S]*?\.playground-index\.side-quest-index\s*\{[^}]*display:\s*none/i);
   assert.match(css, /@media \(max-width: 700px\) and \(orientation: portrait\),[\s\S]*?\.mobile-playground-accordion \.simulator-advanced-reveal[\s\S]*?transition:\s*none/i);
   assert.match(css, /@media \(hover: hover\) and \(pointer: fine\)[\s\S]*?\.variable-guide \.simulator-advanced-reveal,[\s\S]*?\.variable-guide \.simulator-advanced-content[\s\S]*?transition:\s*none/i);
   assert.match(css, /@media \(hover: none\), \(pointer: coarse\)[\s\S]*?\.night-sky--playground \.night-star[\s\S]*?animation-duration:\s*var\(--touch-twinkle-duration\)/i);
   assert.match(css, /@media \(hover: none\), \(pointer: coarse\)[\s\S]*?\.stellar-timeline-scrubber\s*\{[\s\S]*?z-index:\s*4[\s\S]*?height:\s*44px[\s\S]*?touch-action:\s*none/i);
   assert.match(css, /\.mobile-experiment-item\.is-open \.mobile-experiment-caret/i);
   assert.match(css, /\.experiment-is-paused,[\s\S]*?animation-play-state:\s*paused !important/i);
-  assert.match(css, /\.playground-intro p\s*\{[\s\S]*?color:\s*var\(--muted\)[\s\S]*?font-size:\s*inherit[\s\S]*?line-height:\s*inherit/i);
+  assert.match(css, /\.playground-intro p\s*\{[^}]*color:\s*var\(--muted\)[^}]*line-height:\s*inherit/i);
+  assert.match(css, /\.playground-intro p,\s*\.simulator-heading > p:last-child,\s*\.playground-layout \.experiment-phone-model-summary,\s*\.playground-index\s*\{[^}]*font-size:\s*var\(--portfolio-copy-size\)/i);
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.playground-intro\s*\{[\s\S]*?gap:\s*0\.9rem/i);
   assert.match(css, /\.stellar-canvas\s*\{[\s\S]*?--simulation-background:\s*#121212/i);
   assert.match(css, /\.stellar-object\s*\{[\s\S]*?animation:\s*stellar-pulse/i);

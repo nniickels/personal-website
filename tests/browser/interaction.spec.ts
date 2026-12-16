@@ -57,8 +57,10 @@ test("light mode frames every experiment without intercepting its controls", asy
   }
 });
 
-test("phone experiments keep settings above the scene and actions below it", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "This order is specific to the phone accordion");
+test("phone experiments keep settings above the scene and actions below it", async ({ page }) => {
+  await page.goto("/playground#black-hole-growth");
+  const isConcise = await page.evaluate(() => matchMedia("(max-width: 700px) and (orientation: portrait), (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse)").matches);
+  test.skip(!isConcise, "This order is specific to the concise Playground layout");
   for (const [id, scene] of [
     ["black-hole-growth", ".black-hole-stage"], ["stellar-evolution", ".stellar-canvas"],
     ["gravitational-lensing", ".lensing-canvas"], ["orbital-resonance", ".resonance-canvas"],
@@ -342,7 +344,7 @@ test("guestbook text fields keep the Safari focus-zoom minimum for every pointer
   }
 });
 
-test("postcard library groups previews and returns to the selected stack position", async ({ page, isMobile }, testInfo) => {
+test("postcard library groups previews and returns to the selected stack position", async ({ page }, testInfo) => {
   await page.goto("/side#favourite-places");
   const section = page.getByRole("region", { name: "Postcards", exact: true });
   await section.getByRole("button", { name: "Unstack", exact: true }).click();
@@ -356,7 +358,7 @@ test("postcard library groups previews and returns to the selected stack positio
   const previews = library.locator(".postcard-library-entry img");
   expect(await previews.count()).toBe(20);
   await expect(previews.first()).toHaveAttribute("sizes", "32px");
-  expect(await library.locator("ul").first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(isMobile ? 2 : 3);
+  expect(await library.locator("ul").first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe((page.viewportSize()!.width <= 600) ? 2 : 3);
   await expect(library.locator(".postcard-library-continent > h3").first()).toHaveCSS("border-bottom-width", "0px");
   await expect.poll(() => previews.first().evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -406,12 +408,13 @@ test("postcards shrink into their previews and gather back into the stack", asyn
 });
 
 
-test("site buttons confirm mobile redirects and retain direct desktop links", async ({ page, context, isMobile }, testInfo) => {
+test("site buttons confirm touch and narrow redirects and retain direct desktop links", async ({ page, context }, testInfo) => {
   await context.route("https://kafidov.dev/", route => route.fulfill({ body: "Site button destination" }));
   await page.goto("/side#buttons");
-  const button = page.locator("#buttons").getByRole("link", { name: "boris' portfolio!!", exact: true });
-  const dialog = page.getByRole("dialog", { name: "Redirect to boris' portfolio!!?", exact: true });
-  if (isMobile) {
+  const button = page.locator("#buttons").getByRole("link", { name: "boyfriend boris' portfolio!!", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Redirect to boyfriend boris' portfolio!!?", exact: true });
+  const confirmsRedirect = await page.evaluate(() => matchMedia("(max-width: 600px), (hover: none) and (pointer: coarse)").matches);
+  if (confirmsRedirect) {
     await button.click();
     await expect(dialog).toBeVisible();
     expect(context.pages()).toHaveLength(1);
@@ -466,8 +469,8 @@ test("button confirmation matches the webring dialog typography and styling", as
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator("#buttons").getByRole("link", { name: "boris' portfolio!!", exact: true }).click();
-  const popup = page.getByRole("dialog", { name: "Redirect to boris' portfolio!!?", exact: true });
+  await page.locator("#buttons").getByRole("link", { name: "boyfriend boris' portfolio!!", exact: true }).click();
+  const popup = page.getByRole("dialog", { name: "Redirect to boyfriend boris' portfolio!!?", exact: true });
   await expect(popup).toBeVisible();
   await popup.screenshot({ path: testInfo.outputPath("matching-button-popup.png") });
 });

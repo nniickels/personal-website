@@ -48,7 +48,6 @@
 
 .playground-intro p {
   color: var(--muted);
-  font-size: inherit;
   line-height: inherit;
 }
 
@@ -61,47 +60,21 @@
   border-top: 1px solid var(--line);
 }
 
+.playground-intro p,
+.simulator-heading > p:last-child,
+.playground-layout .experiment-phone-model-summary,
 .playground-index {
-  position: sticky;
-  top: calc(var(--header-height) + 1rem);
-  padding-inline-end: 0.8rem;
-  border-inline-end: 1px solid var(--line);
+  font-size: var(--portfolio-copy-size);
 }
 
-.playground-index h2 {
-  margin-block-end: 0.4rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 500;
+@media (max-width: 700px) {
+  .playground-workspace { grid-template-columns: minmax(0, 1fr); }
 }
 
 .playground-index ul {
-  display: grid;
-  gap: 0.18rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.playground-index a {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.55rem;
-  border-inline-start: 2px solid transparent;
-  color: var(--muted);
-  line-height: 1.3;
-}
-
-.playground-index a:hover,
-.playground-index a:focus-visible,
-.playground-index a[aria-current="true"] {
-  background: var(--line);
-  color: var(--foreground);
-}
-
-.playground-index a[aria-current="true"] {
-  border-inline-start-color: var(--muted);
 }
 
 .playground-experiments {
@@ -140,14 +113,14 @@
 }
 
 @media (max-width: 700px) and (orientation: portrait),
-  (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
   .playground-workspace {
     display: block;
     padding-top: 0;
     border-top: 0;
   }
 
-  .playground-index {
+  .playground-index.side-quest-index {
     display: none;
   }
 
@@ -2432,7 +2405,7 @@
 }
 
 @media (max-width: 700px) and (orientation: portrait),
-  (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
   .mobile-experiment-heading { display: block; margin: 0; }
   .experiment-slot:not(.is-open) > .experiment-panel { display: none; }
 
@@ -2504,4 +2477,17 @@
     animation: none;
     opacity: 0.35;
   }
+}
+
+@media (min-width: 1024px) {
+  .layout.playground-layout { gap: 1.4rem; padding-bottom: calc(var(--footer-height) + 1.65rem); }
+  .playground-intro { gap: .75rem; }
+  .playground-experiments { gap: 1.45rem; }
+  .experiment-panel > :is(.black-hole-simulator, .stellar-evolution-explorer, .gravitational-lensing-sandbox, .orbital-resonance-toy) { gap: 1rem; }
+  .experiment-slot:not(:first-child) .experiment-panel > :is(.black-hole-simulator, .stellar-evolution-explorer, .gravitational-lensing-sandbox, .orbital-resonance-toy) { padding-top: 1.1rem; }
+  .simulator-heading { gap: .35rem; }
+  .simulator-heading > p:last-child { line-height: 1.5; }
+  .experiment-guide summary { padding-block: .5rem; }
+  :is(.simulator-workspace, .stellar-workspace, .lensing-workspace, .resonance-workspace) { column-gap: 1.15rem; }
+  :root[data-theme="light"] .experiment-monitor { padding: .45rem .55rem .35rem; }
 }

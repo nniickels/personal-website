@@ -10,7 +10,7 @@ import PlacePostcards from "./place-postcards";
 import SiteButtons from "./site-buttons";
 import { listeningRankings, galleryPhotos, naturalThingsPhotos, scrapbookPhotos, sideQuestNavigation } from "./data";
 
-const desktopIndexQuery = "(min-width: 701px) and (min-height: 521px), (min-width: 701px) and (pointer: fine)";
+const desktopIndexQuery = "(min-width: 701px)";
 
 function openSideQuestDropdown(target: HTMLElement) {
   if (target.dataset.expandOnNavigate === "all") {

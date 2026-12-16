@@ -7,26 +7,40 @@ test("footer site map opens a directory with working section links", async ({ pa
   await footer.getByRole("link", { name: "site map", exact: true }).click();
   await expect(page).toHaveURL(/\/sitemap$/);
   await expect(page.getByRole("heading", { name: "are you lost?", exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "are you lost?", exact: true })).toBeVisible();
   const directory = page.getByRole("navigation", { name: "Site map", exact: true });
-  expect(await directory.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(page.viewportSize()!.width > 700 ? 2 : 1);
+  const desktop = await page.evaluate(() => matchMedia("(min-width: 1024px)").matches);
+  const academic = directory.getByRole("region", { name: "Main site · Academic", exact: true });
+  const personal = directory.getByRole("region", { name: "Main site · Personal", exact: true });
+  const elsewhere = directory.getByRole("region", { name: "Elsewhere and contact", exact: true });
+  const [academicBounds, personalBounds, elsewhereBounds] = await Promise.all([
+    academic.boundingBox(), personal.boundingBox(), elsewhere.boundingBox(),
+  ]);
+  if (desktop) {
+    expect(personalBounds!.x).toBeGreaterThan(academicBounds!.x);
+    expect(elsewhereBounds!.x).toBeCloseTo(academicBounds!.x, 0);
+    expect(elsewhereBounds!.y).toBeGreaterThan(personalBounds!.y);
+  } else if (page.viewportSize()!.width <= 700) {
+    expect(personalBounds!.x).toBeCloseTo(academicBounds!.x, 0);
+    expect(personalBounds!.y).toBeGreaterThan(academicBounds!.y);
+  }
   const linkStyles = await directory.locator(".site-map-links a").evaluateAll(links => links.map(link => {
     const style = getComputedStyle(link);
     return [style.fontFamily, style.fontSize, style.fontWeight, style.fontVariant, style.letterSpacing].join("|");
   }));
   expect(new Set(linkStyles).size).toBe(1);
   const headingStyle = await directory.locator("h2").first().evaluate(el => ({ size: parseFloat(getComputedStyle(el).fontSize), weight: getComputedStyle(el).fontWeight }));
-  expect(headingStyle.weight).toBe("700");
+  expect(headingStyle.weight).toBe("600");
+  expect(headingStyle.size).toBeCloseTo(13.05);
+  expect(await directory.locator(".site-map-links .site-map-links").first().evaluate(el => getComputedStyle(el).borderInlineStartStyle)).toBe("dotted");
   expect(headingStyle.size).toBeGreaterThan(await directory.locator(".site-map-links a").first().evaluate(el => parseFloat(getComputedStyle(el).fontSize)));
-  const spoilers = directory.locator(".site-map-spoilers");
+  const spoilers = directory.locator(".site-map-spoilers").filter({ has: page.locator("summary").filter({ hasText: "Main site Easter eggs" }) });
   await expect(spoilers).not.toHaveAttribute("open");
-  await spoilers.getByText("easter eggs (spoilers)", { exact: true }).click();
+  await spoilers.getByText("Main site Easter eggs (spoilers)", { exact: true }).click();
   await expect(spoilers).toHaveAttribute("open", "");
   await expect(spoilers).toContainText("meteor shower");
-  const main = (await directory.getByRole("link", { name: "/main (about me - academic)", exact: true }).boundingBox())!;
-  const education = (await directory.getByRole("link", { name: "Education", exact: true }).boundingBox())!;
   const collections = (await directory.getByRole("link", { name: "Collections", exact: true }).boundingBox())!;
   const naturalThings = (await directory.getByRole("link", { name: "Natural Things", exact: true }).boundingBox())!;
-  expect(education.x).toBeGreaterThan(main.x);
   expect(naturalThings.x).toBeGreaterThan(collections.x);
   const headerBounds = (await page.locator(".topbar-content").boundingBox())!;
   const footerBounds = (await page.locator(".footer-content").boundingBox())!;
@@ -52,21 +66,24 @@ test("footer site map opens a directory with working section links", async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("expanding site-map easter eggs keeps the left column in place", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) <= 700, "Compact layouts use one flowing column.");
+test("expanding site-map easter eggs keeps the desktop groups in place", async ({ page }) => {
   await page.goto("/sitemap");
-  const leftSections = page.locator(".site-map-column--left > section");
-  const positions = () => leftSections.evaluateAll(sections => sections.map(section => {
+  test.skip(!await page.evaluate(() => matchMedia("(min-width: 1024px)").matches), "The desktop directory uses independent columns.");
+  const groups = page.getByRole("navigation", { name: "Site map", exact: true }).getByRole("region");
+  const positions = () => groups.evaluateAll(sections => sections.map(section => {
     const bounds = section.getBoundingClientRect();
     return { x: bounds.x + scrollX, y: bounds.y + scrollY, width: bounds.width };
   }));
-  await expect(leftSections).toHaveCount(4);
+  await expect(groups).toHaveCount(5);
   const before = await positions();
   const spoilers = page.locator(".site-map-spoilers");
-  await spoilers.locator("summary").click();
-  await expect(spoilers).toHaveAttribute("open", "");
-  expect(await positions()).toEqual(before);
-  await spoilers.locator("summary").click();
-  await expect(spoilers).not.toHaveAttribute("open");
-  expect(await positions()).toEqual(before);
+  await expect(spoilers).toHaveCount(2);
+  for (const disclosure of await spoilers.all()) {
+    await disclosure.locator("summary").click();
+    await expect(disclosure).toHaveAttribute("open", "");
+    expect(await positions()).toEqual(before);
+    await disclosure.locator("summary").click();
+    await expect(disclosure).not.toHaveAttribute("open");
+    expect(await positions()).toEqual(before);
+  }
 });

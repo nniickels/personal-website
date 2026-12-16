@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("photo gallery deep links open the dropdown on arrival, reload, and hash changes", async ({ page, isMobile }) => {
+test("photo gallery deep links open the dropdown on arrival, reload, and hash changes", async ({ page }) => {
   await page.route("**/gc/**", route => route.fulfill({ body: "" }));
   await page.route("https://webring.ca/**", route => route.fulfill({ body: "" }));
   await page.route("**/api/stats", route => route.fulfill({ json: {} }));
@@ -22,7 +22,7 @@ test("photo gallery deep links open the dropdown on arrival, reload, and hash ch
   await expect(gallery).toHaveAttribute("open");
   await expect(page.locator("#photo-gallery summary")).toBeInViewport();
 
-  if (!isMobile) {
+  if (page.viewportSize()!.width >= 701) {
     await gallery.locator("summary").click();
     await page.getByRole("navigation", { name: "Side sections" }).getByRole("link", { name: "Photo Gallery", exact: true }).click();
     await expect(gallery).toHaveAttribute("open");

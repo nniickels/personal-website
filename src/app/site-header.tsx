@@ -19,6 +19,12 @@ function prefetchDestination(event: SyntheticEvent<HTMLElement>) {
 }
 
 export function SiteHeader({ page }: { page: SitePage }) {
+  const playLink = (
+    <a className="text-btn mode-switch" href="/playground">
+      <span className="desktop-only">play</span>
+      <span className="mobile-only">play</span>
+    </a>
+  );
   return (
     <header className="bar topbar" onPointerOver={prefetchDestination} onFocus={prefetchDestination} onTouchStart={prefetchDestination}>
       <div className="container topbar-content">
@@ -28,18 +34,14 @@ export function SiteHeader({ page }: { page: SitePage }) {
         </a>
         <div className="topbar-actions">
           <nav className="page-links" aria-label="Primary navigation">
-            {page !== "playground" && (
-              <a className="text-btn mode-switch" href="/playground">
-                <span className="desktop-only">play</span>
-                <span className="mobile-only">play</span>
-              </a>
-            )}
+            {page !== "playground" && page !== "sitemap" && playLink}
             {page === "playground" || page === "sitemap" ? (
               <>
                 <a className="text-btn mode-switch" href="/">
                   <span className="desktop-only">main</span>
                   <span className="mobile-only">main</span>
                 </a>
+                {page === "sitemap" && playLink}
                 <a className="text-btn mode-switch" href="/side">
                   <span className="desktop-only">side</span>
                   <span className="mobile-only">side</span>

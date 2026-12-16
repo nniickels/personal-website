@@ -142,7 +142,7 @@ export default function PlacePostcards() {
           const photoAsset = imageAssets[card.photo];
           // Cover-fit landscape images are wider than the mobile frame. Request
           // enough pixels for the whole scaled image, including the cropped edges.
-          const mobileImageWidth = photoAsset ? Math.ceil(420 * photoAsset.width / photoAsset.height) : 640;
+          const mobileImageWidth = photoAsset ? Math.ceil(425 * photoAsset.width / photoAsset.height) : 560;
           return (
           <div key={cardIndex}
             className={`postcard-slot postcard-slot--${Math.min(rank, 2)}${parked ? " postcard-parked" : ""}${direction !== null ? active ? " postcard-exiting" : incoming ? " postcard-entering" : settling ? " postcard-settling" : "" : ""}`}
@@ -155,7 +155,7 @@ export default function PlacePostcards() {
                 ? <ResponsiveImage asset={photoAsset} expanded
                     loading={parked || incoming || (prioritizeStackImage && active) ? "eager" : "lazy"}
                     fetchPriority={prioritizeStackImage && active ? "high" : "auto"}
-                    sizes={`(max-width: 600px) max(90vw, ${mobileImageWidth}px), 640px`}
+                    sizes={`(max-width: 600px) max(90vw, ${mobileImageWidth}px), 560px`}
                     style={{ objectPosition: card.photoPosition }} alt={card.alt} />
                 : <div className="postcard-photo-placeholder">A place for your next postcard</div>}
               <span className="postcard-number">POSTCARD No. {String(cardIndex + 1).padStart(2, "0")}</span>
@@ -167,7 +167,7 @@ export default function PlacePostcards() {
           </div>
           <div className="postcard-face postcard-back" inert={!showBack} aria-hidden={!showBack}>
             <div className="postcard-back-top"><span>POSTCARD / {String(cardIndex + 1).padStart(2, "0")}</span><div className="postcard-stamp" data-kind={card.stamp} aria-hidden="true"><PostcardStamp kind={card.stamp} /></div></div>
-            <div className="postcard-letter">
+            <div className="postcard-letter" tabIndex={showBack ? 0 : undefined} role="region" aria-label="Postcard message and address">
               <div className="postcard-message"><span className="postcard-rating" aria-label="Five star rating">★★★★★</span><p>{card.note}</p><span className="postcard-signature">— nic</span></div>
               <div className="postcard-address"><span className="postcard-to">a place to remember</span><h3>{card.title}</h3><p className="postcard-location">{card.address || "\u00a0"}</p><p className="postcard-location">{card.country || "\u00a0"}</p><p className="postcard-highlight"><strong>Don’t miss</strong>{card.order}</p></div>
             </div>

@@ -100,7 +100,7 @@ export default function PokemonCardWheel() {
               onFocus={preload}
               onClick={() => openCard(index)}
             >
-              <ResponsiveImage asset={imageAssets[card.image]} sizes="(max-width: 520px) 78px, 104px" alt={card.name} loading="lazy" draggable="false" />
+              <ResponsiveImage asset={imageAssets[card.image]} sizes="(max-width: 520px) 73px, (max-width: 700px) 89px, 96px" alt={card.name} loading="lazy" draggable="false" />
             </button>
           </div>
         ))}
