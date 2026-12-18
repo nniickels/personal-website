@@ -65,7 +65,7 @@ export default function SiteButtons() {
           </button>
         </div>
       </div>
-      <p className="site-neighbours-note"><a className="text-link site-neighbours-link" href="https://nickels.neocities.org/my-buttons.html" target="_blank" rel="noopener noreferrer"><strong>More button designs</strong><ExternalLinkIcon /></a></p>
+      <p className="site-neighbours-note"><a className="text-link site-neighbours-link" href="https://nickels.neocities.org/my-buttons.html?from=side" target="_blank" rel="noopener noreferrer"><strong>More button designs</strong><ExternalLinkIcon /></a></p>
       <dialog ref={dialog} className="webring-confirmation" aria-labelledby="site-button-confirmation-title"
         onClose={() => { setDestination(null); trigger.current?.focus({ preventScroll: true }); }}>
         <h2 id="site-button-confirmation-title">{destination?.download ? "Click to download?" : `Redirect to ${destination?.name}?`}</h2>

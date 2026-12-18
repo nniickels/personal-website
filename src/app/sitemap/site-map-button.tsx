@@ -8,7 +8,7 @@ export function SiteMapButton() {
   const [status, setStatus] = useState("");
   return (
     <div className="site-map-button">
-      <p>My Buttons <a className="text-link" href="https://nickels.neocities.org/my-buttons.html" target="_blank" rel="noopener noreferrer" aria-label="See more button designs">see more</a></p>
+      <p>My Buttons <a className="text-link" href="https://nickels.neocities.org/my-buttons.html?from=sitemap" target="_blank" rel="noopener noreferrer" aria-label="See more button designs">see more</a></p>
       <div className="site-map-button-row">
         <a href={ownButton.href} download aria-label="Download the Nickels site button">
           <img src={ownButton.href} width={88} height={31} alt="Nickels" />
