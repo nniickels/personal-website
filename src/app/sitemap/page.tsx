@@ -111,6 +111,7 @@ export default function SiteMapPage() {
               <li>Cat sounds: Hover over or click the kitten near the title and the kittens under Elsewhere on the homepage. They make different sounds.</li>
               <li>Meteor shower: Hover over the stars near the homepage title, or tab to them and press Enter.</li>
               <li>Record player: Click the vinyl and press Play. The music keeps playing when you follow links between pages with a record in the same tab.</li>
+              <li>Guestbook flower: On wide screens, hover over the flower on the left side of the homepage to make it glow. Click it to open the guestbook.</li>
             </ul>
           </details>
         </div>

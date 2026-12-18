@@ -492,9 +492,22 @@ button {
 .site-map-column { display: grid; align-items: start; align-content: start; min-width: 0; gap: var(--map-row-gap) 1.25rem; }
 .site-map-elsewhere, .site-map-spoilers { grid-column: 1 / -1; }
 .site-map-button { width: 210px; max-width: 100%; grid-column: 1 / -1; }
-.site-map-button > p { margin-bottom: .25rem; font-weight: 600; }
+.site-map-button > p { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .25rem; font-weight: 600; }
+.site-map-button > p a { font-size: .8em; font-weight: 400; }
 .site-map-button-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 5px; }
 .site-map-button-row img { display: block; }
+
+.site-map-button-row > a:active img { transform: translate(1px, 1px); }
+
+@media (hover: hover) and (pointer: fine) {
+  .site-map-button-row > a:hover img { transform: translate(1px, 1px); }
+  .site-map-button-row > a:active img { transform: none; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-map-button-row > a img { transition: transform 180ms ease; }
+}
+
 .site-map-button .site-link-embed {
   display: grid; grid-template-columns: minmax(0, 1fr) 24px; min-width: 0;
   height: 31px; box-sizing: border-box; border: 1px solid var(--line);

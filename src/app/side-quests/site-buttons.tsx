@@ -3,9 +3,7 @@
 import { useRef, useState } from "react";
 import { siteButtons } from "./data";
 import { ExternalLinkIcon } from "../icons";
-
-const ownButton = { name: "nickels", href: "/buttons/nickels-button.svg", download: true };
-const embedCode = '<a href="https://nickels.neocities.org/"><img src="https://nicolejiang.com/buttons/nickels-button.svg" alt="nickels" width="88" height="31"></a>';
+import { embedCode, ownButton } from "../site-button";
 
 export default function SiteButtons() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -38,7 +36,7 @@ export default function SiteButtons() {
       <p className="site-link-heading">Link to me?</p>
       <div className="site-link-content">
         <div className="site-button-wall site-own-button">
-          <a href={ownButton.href} download="nickels-button.svg" aria-label="Download nickels site button" aria-describedby="own-button-tooltip"
+          <a href={ownButton.href} download aria-label="Download nickels site button" aria-describedby="own-button-tooltip"
             onClick={event => {
               if (!dialog.current || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
                 || !matchMedia("(max-width: 600px), (hover: none) and (pointer: coarse)").matches) return;
@@ -67,6 +65,7 @@ export default function SiteButtons() {
           </button>
         </div>
       </div>
+      <p className="site-neighbours-note"><a className="text-link site-neighbours-link" href="https://nickels.neocities.org/my-buttons.html" target="_blank" rel="noopener noreferrer"><strong>More button designs</strong><ExternalLinkIcon /></a></p>
       <dialog ref={dialog} className="webring-confirmation" aria-labelledby="site-button-confirmation-title"
         onClose={() => { setDestination(null); trigger.current?.focus({ preventScroll: true }); }}>
         <h2 id="site-button-confirmation-title">{destination?.download ? "Click to download?" : `Redirect to ${destination?.name}?`}</h2>
@@ -76,7 +75,7 @@ export default function SiteButtons() {
             if (destination?.download) {
               const link = document.createElement("a");
               link.href = destination.href;
-              link.download = "nickels-button.svg";
+              link.download = "";
               document.body.appendChild(link);
               link.click();
               link.remove();

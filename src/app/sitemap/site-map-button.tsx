@@ -1,18 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-
-const embedCode = `<a href="https://nickels.neocities.org/"><img src="https://nicolejiang.com/buttons/nickels-button.svg" alt="nickels" width="88" height="31"></a>`;
+import { embedCode, ownButton } from "../site-button";
 
 export function SiteMapButton() {
   const code = useRef<HTMLElement>(null);
   const [status, setStatus] = useState("");
   return (
     <div className="site-map-button">
-      <p>My Button</p>
+      <p>My Buttons <a className="text-link" href="https://nickels.neocities.org/my-buttons.html" target="_blank" rel="noopener noreferrer" aria-label="See more button designs">see more</a></p>
       <div className="site-map-button-row">
-        <a href="/buttons/nickels-button.svg" download aria-label="Download the Nickels site button">
-          <img src="/buttons/nickels-button.svg" width={88} height={31} alt="Nickels" />
+        <a href={ownButton.href} download aria-label="Download the Nickels site button">
+          <img src={ownButton.href} width={88} height={31} alt="Nickels" />
         </a>
         <div className="site-link-embed">
           <pre tabIndex={0} aria-label="HTML embed code"><code ref={code}>{embedCode}</code></pre>
