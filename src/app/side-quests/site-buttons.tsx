@@ -26,7 +26,7 @@ export default function SiteButtons() {
                 setDestination(site);
                 dialog.current.showModal();
               }}>
-              <img src={site.image} alt={site.name} width={88} height={31} loading="lazy" />
+              <img src={site.image} srcSet={site.srcSet} alt={site.name} width={88} height={31} loading="lazy" />
               <span className="site-button-url" role="tooltip" id={"site-button-url-" + index}>{site.name}</span>
             </a>
           ))}

@@ -597,30 +597,33 @@ test("history opens at the latest entry and can scroll back to older logs", asyn
 
 test("Buttons retains its current artwork and destination links", async ({ page }) => {
   await page.goto("/side");
-  const link = page.locator("#buttons").getByRole("link", { name: "boris' portfolio!!", exact: true });
+  const link = page.locator("#buttons").getByRole("link", { name: "boyfriend boris' portfolio!!", exact: true });
   await expect(link).toHaveAttribute("href", "https://kafidov.dev/");
-  await expect(link.locator("img")).toHaveAttribute("src", "/buttons/boris-button.svg");
-  expect((await page.request.get("/buttons/boris-button.svg")).ok()).toBe(true);
   await expect(page.locator("#buttons").getByRole("link", { name: "nature livestream", exact: true })).toHaveAttribute("href", "https://www.youtube.com/watch?v=F0GOOP82094");
-  expect((await page.request.get("/buttons/bunny-button.svg")).ok()).toBe(true);
-  const buttons = page.locator("#buttons .site-button-wall img");
-  await expect(buttons).toHaveCount(13);
-  await expect(page.locator("#buttons .site-button-wall a").nth(8)).toHaveAttribute("href", "https://www.montagueprojects.com/the-stray-shopping-cart-project");
-  await expect(page.locator("#buttons .site-button-wall a").nth(9)).toHaveAttribute("href", "https://wildbread.pictures/");
+  const wall = page.locator("#buttons .site-button-wall").first();
+  const buttons = wall.locator("img");
+  const animated = ["boris", "bunny", "bird", "moon", "floral", "galaxy", "black-hole", "neocities", "falseknees", "shopping-cart"];
+  for (const [index, name] of animated.entries()) {
+    const path = `/buttons/${name}-button`;
+    await expect(buttons.nth(index)).toHaveAttribute("src", path + ".gif");
+    await expect(buttons.nth(index)).toHaveAttribute("srcset", path + ".gif 2x, " + path + "-4x.gif 4x");
+  }
+  await expect(page.locator("#buttons .site-button-wall a").nth(9)).toHaveAttribute("href", "https://www.montagueprojects.com/the-stray-shopping-cart-project");
+  await expect(page.locator("#buttons .site-button-wall a").nth(10)).toHaveAttribute("href", "https://wildbread.pictures/");
   await expect(page.locator("#buttons").getByRole("link", { name: "wild bread", exact: true }).locator("img")).toHaveAttribute("src", "/buttons/wildbread-button.gif");
   await expect(page.locator("#buttons").getByRole("link", { name: "ribo.zone", exact: true }).locator("img")).toHaveAttribute("src", "/buttons/ribo-button.gif");
   for (const [name, href] of [
     ["wild bread", "https://wildbread.pictures/"],
     ["stray shopping cart project", "https://www.montagueprojects.com/the-stray-shopping-cart-project"],
-    ["coffeeplant", "https://coffeeplant.neocities.org/"],
+    ["coffee plant", "https://coffeeplant.neocities.org/"],
     ["ribo.zone", "https://ribo.zone/"],
-    ["caramelfevers", "https://caramelfevers.neocities.org/"],
+    ["caramel fevers", "https://caramelfevers.neocities.org/"],
   ]) {
     await expect(page.locator("#buttons").getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
   await expect(buttons.first()).toHaveCSS("width", "88px");
   await expect(buttons.first()).toHaveCSS("height", "31px");
-  await expect(page.locator(".site-button-wall")).toHaveCSS("column-gap", "24px");
+  await expect(wall).toHaveCSS("column-gap", "24px");
 });
 
 

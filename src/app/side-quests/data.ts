@@ -298,17 +298,22 @@ export const scrapbookPhotos = scrapbookPhotoOrder.map((photoNumber, index) => (
   alt: `Scrapbook photo ${index + 1} of ${scrapbookPhotoOrder.length}`,
 }));
 
-export const siteButtons: readonly { name: string; href: string; image: string }[] = [
-  { name: "boyfriend boris' portfolio!!", href: "https://kafidov.dev/", image: "/buttons/boris-button.svg" },
-  { name: "nature livestream", href: "https://www.youtube.com/watch?v=F0GOOP82094", image: "/buttons/bunny-button.svg" },
-  { name: "random bird wiki", href: "https://randomincategory.toolforge.org/Birds_described_in_1758?type=page", image: "/buttons/bird-button.svg" },
-  { name: "astro pic of the day", href: "https://science.nasa.gov/apod/", image: "/buttons/moon-button.svg" },
-  { name: "language of flowers", href: "https://www.gutenberg.org/cache/epub/31591/pg31591-images.html", image: "/buttons/floral-button.svg" },
-  { name: "galaxy zoo", href: "https://www.zooniverse.org/projects/zookeeper/galaxy-zoo", image: "/buttons/galaxy-button.svg" },
-  { name: "messier objects", href: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/", image: "/buttons/black-hole-button.svg" },
-  { name: "neocities profile", href: neocitiesProfileLink.href, image: "/buttons/neocities-button.svg" },
-  { name: "false knees", href: "https://falseknees.com/comics/459.html", image: "/buttons/falseknees-button.svg" },
-  { name: "stray shopping cart project", href: "https://www.montagueprojects.com/the-stray-shopping-cart-project", image: "/buttons/shopping-cart-button.svg" },
+function animatedButton(name: string) {
+  const path = `/buttons/${name}-button`;
+  return { image: `${path}.gif`, srcSet: `${path}.gif 2x, ${path}-4x.gif 4x` };
+}
+
+export const siteButtons: readonly { name: string; href: string; image: string; srcSet?: string }[] = [
+  { name: "boyfriend boris' portfolio!!", href: "https://kafidov.dev/", ...animatedButton("boris") },
+  { name: "nature livestream", href: "https://www.youtube.com/watch?v=F0GOOP82094", ...animatedButton("bunny") },
+  { name: "random bird wiki", href: "https://randomincategory.toolforge.org/Birds_described_in_1758?type=page", ...animatedButton("bird") },
+  { name: "astro pic of the day", href: "https://science.nasa.gov/apod/", ...animatedButton("moon") },
+  { name: "language of flowers", href: "https://www.gutenberg.org/cache/epub/31591/pg31591-images.html", ...animatedButton("floral") },
+  { name: "galaxy zoo", href: "https://www.zooniverse.org/projects/zookeeper/galaxy-zoo", ...animatedButton("galaxy") },
+  { name: "messier objects", href: "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/", ...animatedButton("black-hole") },
+  { name: "neocities profile", href: neocitiesProfileLink.href, ...animatedButton("neocities") },
+  { name: "false knees", href: "https://falseknees.com/comics/459.html", ...animatedButton("falseknees") },
+  { name: "stray shopping cart project", href: "https://www.montagueprojects.com/the-stray-shopping-cart-project", ...animatedButton("shopping-cart") },
   { name: "wild bread", href: "https://wildbread.pictures/", image: "/buttons/wildbread-button.gif" },
   { name: "coffee plant", href: "https://coffeeplant.neocities.org/", image: "/buttons/coffeeplant-button.svg" },
   { name: "ribo.zone", href: "https://ribo.zone/", image: "/buttons/ribo-button.gif" },

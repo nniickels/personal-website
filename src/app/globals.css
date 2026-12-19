@@ -1030,6 +1030,8 @@ dialog.webring-confirmation h2 { margin: 0; font-size: 1.2rem; font-weight: 500;
 .site-link-heading { margin: 1.5rem 0 .6rem; }
 .site-link-content { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem; }
 .site-own-button { flex: 0 0 88px; padding-top: .4rem; }
+.site-button-wall img[src="/buttons/neocities-button.gif"],
+.site-button-wall img[src="/buttons/falseknees-button.gif"],
 .site-own-button img { image-rendering: auto; }
 .site-link-embed { position: relative; flex: 1 1 38rem; min-width: min(100%, 38rem); }
 .site-link-embed pre {
