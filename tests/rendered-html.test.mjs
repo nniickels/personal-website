@@ -58,7 +58,7 @@ test("server-renders Nicole Jiang's homepage", async () => {
   assert.match(html, /name="twitter:title"[^>]*content="Nicole Jiang - Personal Website"/i);
   assert.match(html, /name="twitter:description"[^>]*content="Personal website and portfolio\."/i);
   assert.match(html, /rel="canonical"[^>]*href="https:\/\/nicolejiang\.com\/?"/i);
-  assert.match(html, /rel="icon"[^>]*href="\/favicon-32\.png\?v=3"[^>]*sizes="32x32"/i);
+  assert.match(html, /rel="icon"[^>]*href="\/favicon-32\.png\?v=4"[^>]*sizes="32x32"/i);
   assert.match(html, /rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png\?v=3"/i);
   assert.doesNotMatch(html, /favicon\.svg/i);
   assert.match(html, /<h1[^>]*><span class="visually-hidden">nicole jiang<\/span><img[^>]*src="\/title-art\/nicole-jiang\.webp"[^>]*><\/h1>/i);

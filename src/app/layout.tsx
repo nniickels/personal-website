@@ -27,8 +27,8 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: [{ url: "/favicon-32.png?v=3", type: "image/png", sizes: "32x32" }],
-    shortcut: "/favicon.ico?v=3",
+    icon: [{ url: "/favicon-32.png?v=4", type: "image/png", sizes: "32x32" }],
+    shortcut: "/favicon.ico?v=4",
     apple: [{ url: "/apple-touch-icon.png?v=3", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
